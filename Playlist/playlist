@@ -1,0 +1,331 @@
+import java.util.Scanner;
+
+public class Playlist {
+
+    public static void main(String[] args) {
+        DList playlist = new DList() ;
+        Scanner sc = new Scanner(System.in) ;
+        int choice ;
+        
+        do{
+            System.out.println( "-----Playlist Menu-----" );
+            System.out.println( "1. Add song" );
+            System.out.println( "2. Insert song before" );
+            System.out.println( "3. Insert song after" );
+            System.out.println( "4. Delete song" );
+            System.out.println( "5. Show all" );
+            System.out.println( "6. Show albums" );
+            System.out.println( "0. Exit" );
+            System.out.print("Choose: ");
+            choice = sc.nextInt() ;
+            sc.nextLine() ; //เคลียร์ buffer
+            
+            switch( choice ) {
+                case 1 : //append
+                    Song newSong = inputSong(sc) ;
+                    playlist.append(newSong);
+                    System.out.println( "\nAdded song: " + newSong.title + " success\n") ;
+                    break ;
+                case 2 : //addPrev
+                    Song prevSong = inputSong(sc) ;
+                    System.out.print( "Insert before song title: ");  //ก่อน
+                    String targetPrev = sc.nextLine() ;
+                    playlist.addPrev(prevSong, targetPrev) ;
+                    System.out.println( "Added song " + prevSong.title + " before " + targetPrev );
+                    break ;
+                case 3 : //addnext
+                    Song nextSong = inputSong(sc);
+                    System.out.print("Insert after song title: ");  //หลัง
+                    String targetNext = sc.nextLine();
+                    playlist.addNext(nextSong, targetNext);
+                    System.out.println("Added song " + nextSong.title + " after " + targetNext);
+                    break;
+                case 4: // delete
+                    System.out.print("Enter song title to delete: ");
+                    String delTitle = sc.nextLine();
+                    playlist.delete(delTitle);
+                    break;
+                case 5: // show
+                    playlist.showAll();
+                    break;
+                case 6:
+                    playlist.showAllByAlbumAndArtist();
+                    break;
+                case 0:
+                    System.out.println("Program ended.");
+                    break;
+
+                default:
+                    System.out.println("Invalid menu choice.");
+                
+            }
+        } while( choice != 0 ) ;
+        sc.close();
+    }
+    private static Song inputSong( Scanner sc ) {
+        System.out.print("Title: ");
+        String title = sc.nextLine();
+        System.out.print("Artist: ");
+        String artist = sc.nextLine();
+        System.out.print("Album: ");
+        String album = sc.nextLine();
+        System.out.print("Duration (เช่น 03:45): ");
+        String duration = sc.nextLine();
+        return new Song(title, artist, album, duration);
+    }
+    
+}
+
+public class DList {
+    DNode head, tail, travel,position;
+    int count;
+    
+    void addFirst(Song data){
+        DNode newnode = new DNode(data);
+        if(count==0){
+            append(data);
+        }else{
+            newnode.Rlink = head;
+            head.Llink = newnode;
+            head = newnode;
+        }
+        count++;
+    }
+    void append(Song data) {
+        DNode newnode = new DNode(data);
+        if (count == 0) {
+            head = newnode;
+            tail = newnode;
+        } else {
+            tail.Rlink = newnode;
+            newnode.Llink = tail;
+            tail = newnode;
+        }
+        count++;
+    }
+    void addNext(Song data, String target){
+        position = search(target);
+        if(position != null){
+            if(position == tail){
+                append(data);
+            }else{
+                DNode newnode = new DNode(data);
+                newnode.Rlink = position.Rlink;
+                newnode.Llink = position;
+                position.Rlink.Llink = newnode;
+                position.Rlink = newnode;
+                count++;
+            }      
+        }
+    }
+    void addPrev(Song data, String target){
+        position = search(target);
+        if(position != null){
+            if(position == head){
+                addFirst(data);
+            }else{
+                DNode newnode = new DNode(data);
+                newnode.Rlink = position;
+                newnode.Llink = position.Llink;
+                position.Llink.Rlink = newnode;
+                position.Llink = newnode;
+                count++;
+            }      
+        }
+    }  
+    DNode search(String title) {
+        travel = head;
+        while ( travel != null ) {
+            if( travel.info.title.equals(title)) {
+                return travel ;
+            }
+            travel = travel.Rlink;
+        }
+        return null;
+    }  
+    void delete( String title ) {
+        position = search(title) ;
+        if( position != null ) {
+            if( position == head && position == tail ) {
+                head = tail = null ;
+            } else if ( position == head ) {
+                head = head.Rlink ;
+                head.Llink = null ;
+            } else if ( position == tail ) {
+                tail = tail.Llink ;
+                tail.Rlink = null ;
+            } else {
+                position.Llink.Rlink = position.Rlink ;
+                position.Rlink.Llink = position.Llink ;
+            }
+            count-- ;
+            System.out.println( "Delete: " + title + "success" );
+        } else {
+            System.out.println( "Song not found: " + title );
+        }
+    }
+    void showAllByAlbumAndArtist() {
+        if (head == null) {
+            System.out.println("No songs in the playlist");
+            return;
+        }
+
+        travel = head;
+        String currentAlbum = "";
+        String currentArtist = "";
+
+        while (travel != null) {
+            Song s = travel.info;
+
+            // ถ้าอัลบั้มเปลี่ยน
+            if (!s.album.equals(currentAlbum)) {
+                currentAlbum = s.album;
+                currentArtist = ""; // รีเซ็ต artist ใหม่
+                System.out.println("\nAlbum: " + currentAlbum);
+            }
+
+            // ถ้าศิลปินเปลี่ยน
+            if (!s.artist.equals(currentArtist)) {
+                currentArtist = s.artist;
+                System.out.printf("  Artist: %-8s |   %-8s |   %-8s \n " ,currentArtist, s.title, s.duration);
+              
+//                System.out.println("     Title: " + s.title);
+//                System.out.println("     Duration: " + s.duration);
+//                System.out.printf("    %-15s %-10s\n", "Title", "Duration");
+//                System.out.println("    -------------------------------");
+            } else {
+                System.out.printf("    %-13s |   %-8s |   %-8s \n", "", s.title, s.duration);
+            }
+
+            // แสดงเพลง
+            //System.out.printf("     %-15s %-15s %-15s \n", "", s.title, s.duration);
+
+            travel = travel.Rlink;
+        }
+        System.out.println("\n--------------------------------------------------");
+    }
+
+    void showAll() {
+        System.out.printf("\n%-15s %-15s %-15s %-10s\n", "Title", "Artist", "Album", "Duration");
+        System.out.println("--------------------------------------------------------") ;
+        travel = head;
+        while (travel != null) {
+            //System.out.println(travel.info); //INFO(travel)
+            Song s = travel.info;
+            System.out.printf("%-15s %-15s %-15s %-10s\n", s.title, s.artist, s.album, s.duration);
+            travel = travel.Rlink;  //travel = LINK(travel)
+        }
+        System.out.println("--------------------------------------------------------\n");
+    }
+
+    void addPrev(int i, int i0) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+}
+public class DNode {
+    DNode Llink, Rlink;
+    Song info;
+    
+    DNode(Song data){
+        this.info = data;
+    }
+}
+    
+
+
+public class LinkedList {
+    private Node head,travel,tail,prev;
+    private int count;
+    void append(Node n){
+        if(count==0){
+            head = n;  
+            tail = n;          
+        }else{
+            tail.link = n;// LINK(tail)
+            tail = n;
+        }
+        count++;
+    }
+     void append(int data){
+        Node newnode = new Node();
+        newnode.info = data;
+        if(count==0){
+            head = newnode;  
+            tail = newnode;          
+        }else{
+            tail.link = newnode;// LINK(tail)
+            tail = newnode;
+        }
+        count++;
+    }
+    void beforInsert(int data,int target){
+        Node newnode = new Node();
+        newnode.info = data;
+        Node position;
+        position = search(target);
+        if(position != null){
+            newnode.link = prev.link;
+            prev.link = newnode;
+            
+        }
+        count++;
+    }
+    void afterInsert(int data,int target){//(6,10)
+        Node newnode = new Node();
+        newnode.info = data;
+        Node position;
+        position = search(target);
+        if(position != null){
+            newnode.link = position.link;
+            position.link = newnode;
+           
+        }
+        count++;
+    }
+    Node search(int target){
+        travel = head;
+        while(travel.info!=target && travel != null){            
+            prev = travel;
+            travel = travel.link;
+        }
+        return travel;
+    }
+    void addFirst(int data){
+        Node newnode = new Node();
+        newnode.info = data;
+        newnode.link = head;
+        head = newnode;
+        count++;
+    }
+    void showAll(){
+        travel = head;
+        while(travel!=null){
+            System.out.println(travel.info);
+            travel = travel.link;
+        }
+    }
+    int size(){return count;}
+  
+}
+public class Node {
+    int info;
+    Node link;
+}
+
+public class Song {
+    String title ;
+    String artist ;
+    String album ;
+    String duration ;
+    
+    public Song( String title, String artist, String album, String duration ) {
+        this.title = title ;
+        this.artist = artist ;
+        this.album = album ;
+        this.duration = duration ;
+    }
+    
+//    public String toString() {
+//        return title + " | " + artist + " | " + album + " | " + duration  ;
+//    }
+}
