@@ -1,0 +1,17 @@
+public class Booking { 
+    String id, name, date, time ; 
+    int tableNo ; 
+     
+    public Booking(String id, String name, String date, String time, int tableNo){ 
+        this.id = id ; 
+        this.name = name ; 
+        this.date = date ; 
+        this.time = time ; 
+        this.tableNo = tableNo ;      
+    } 
+    public String toString() { 
+        return "Id: " + id + "  Name: " + name + " | Table: " + tableNo + 
+               " | Date: " + date + " | Time: " + time; 
+    } 
+     
+}
