@@ -1,0 +1,67 @@
+public class ArrayList { 
+    Booking[] confirmed = new Booking[100];  // รายการจองหลัก 
+    int count = 0; 
+    Booking[] waiting = new Booking[100];  // รายการรอคิว 
+    int waitingCount = 0; 
+    void add(Booking b) {  //เพิ่มการจอง 
+        confirmed[count++] = b; 
+    } 
+    void addToWaiting(Booking b) {  //เพิ่มรายการการจองเข้าไปใน ระบบรอคิว(ถ้าคิวว่าง) 
+        if (waitingCount < waiting.length) {   
+            waiting[waitingCount++] = b;   
+        } 
+    } 
+    Booking removeFromWaiting() { 
+        if (waitingCount == 0) return null;  
+        Booking b = waiting[0];  
+        for (int i = 0; i < waitingCount - 1; i++) { 
+            waiting[i] = waiting[i + 1];  //ตำแหน่งถัดไปมาแทนที่ 
+        } 
+        waitingCount--;    
+        return b;   
+    } 
+    boolean removeById(String id) { 
+        for (int i = 0; i < count; i++) { 
+            if (confirmed[i].id.equals(id) ) {  
+                for (int j = i; j < count - 1; j++) { 
+                    confirmed[j] = confirmed[j + 1]; 
+                } 
+                count--;  //ลดลง 
+                if (waitingCount > 0) { //มีคิวมั้ย 
+                    Booking next = removeFromWaiting(); 
+                    confirmed[count++] = next;  //ถ้ามีดึงคนแรกจากคิวขึ้นมาแทนใน confirmed 
+                    System.out.println("Moveup in queue: " + next); 
+                } 
+                return true; //ลบสำเร็จ 
+            } 
+        } 
+        for (int i = 0; i < waitingCount; i++) {  
+            if (waiting[i].id.equals(id)) { 
+                for (int j = i; j < waitingCount - 1; j++) {   
+                    waiting[j] = waiting[j + 1]; 
+                } 
+                waitingCount--; 
+                return true; //ลบสำเร็จ 
+            } 
+        } 
+        return false;  //ลบไม่สำเร็จ 
+    } 
+    void showConfirmed() {  //แสดงรายการจองที่ ยืนยันแล้ว 
+        if (count == 0) { //ยังไม่มีรายการจอง 
+            System.out.println("ยังไม่มีรายการ"); 
+        } else { 
+            for (int i = 0; i < count; i++) {   
+                System.out.println(confirmed[i]);   
+            } 
+        } 
+    } 
+    void showWaiting() {  
+        if (waitingCount == 0) {   
+            System.out.println("ไม่มีคิวรอ"); 
+        } else { 
+            for (int i = 0; i < waitingCount; i++) {   
+                System.out.println(waiting[i]);   
+            }  
+        } 
+    } 
+}
