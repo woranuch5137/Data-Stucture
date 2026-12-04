@@ -1,0 +1,108 @@
+import java.util.Scanner; 
+ 
+public class Reservation { 
+    static int nextId = 1000 ; 
+    public static String generateId() { 
+        return "#" + (nextId++) ; 
+    } 
+    public static void main(String[] args) { 
+        Scanner sc = new Scanner(System.in);  //รับข้อมูล 
+        Collection col = new Collection();  //เก็บข้อมูลการจอง 
+        Set idSet = new Set(); //เก็บข้อมูลไม่ให้ซ้ำ 
+        Set nameSet = new Set(); 
+        Set shadowNameSet = new Set();      // เก็บชื่อที่พยายามจองซ้ำ 
+         
+        while (true) { 
+            System.out.println("\n=== ระบบจองโต๊ะ ==="); 
+            System.out.println("1. Add booking"); 
+            System.out.println("2. Cancel booking"); 
+            System.out.println("3. Show all bookings"); 
+            System.out.println("4. Check booking"); 
+            System.out.println("5. Show waiting queue"); 
+            System.out.println("0. Exit"); 
+            System.out.print("MENU: "); 
+            int ch = sc.nextInt(); //รับข้อมูลจากผู้ใช้(ch = choice select) 
+            sc.nextLine();  
+            if (ch == 1) {  //เพิ่ม 
+                System.out.print("Name: "); 
+                String name = sc.nextLine(); 
+                System.out.print("Date (dd/mm/yyyy): "); 
+                String date = sc.nextLine(); 
+                System.out.print("Time (hh:mm): "); 
+                String time = sc.nextLine(); 
+                System.out.print("Table (0-99): "); 
+                int table = sc.nextInt();  
+                sc.nextLine(); 
+                 
+                if (nameSet.contains(name)) { 
+                    System.out.println("Duplicate Booking."); //ตรวจพบชื่อซ้ำ ไม่อนุญาตให้ทำการจอง 
+                    shadowNameSet.add(name);  // บล็อกชื่อไว้ 
+                    continue;   
+                } 
+                String Id = generateId() ; 
+                Booking b = new Booking(Id, name, date, time, table);  //เก็บข้อมูลการจองโต๊ะ 
+                System.out.println("\nId: " + Id); 
+                System.out.println("Name: " + name); 
+                System.out.println("Table.: " + table); 
+                System.out.println("Date: " + date); 
+                System.out.println("Time: " + time); 
+                 
+                int dupStatus = col.checkDuplicate(b);  //เก็บรายการจอง 
+                if (dupStatus == 1) { 
+                    System.out.println("Duplicate booking");   
+                    shadowNameSet.add(name); 
+                    continue;  
+ 
+                } else if (dupStatus == 2) { 
+                    System.out.println("Double booking");  // มีการจองโต๊ะเดียวกันซ้ำโดยคนละคน 
+                    col.tables[b.tableNo].addToWaiting(b); 
+                    idSet.add(Id); 
+                    nameSet.add(name); 
+                    continue; 
+                } 
+                Booking existing = col.removeDuplicateBooking(b);   
+                if (existing != null) {   
+                    idSet.remove(existing.id);   
+                    System.out.println("Canceled: " + existing); 
+            }             
+            System.out.println("-----------------------"); 
+            //System.out.println("ID: " + Id); 
+            System.out.println("Table: " + table); 
+            System.out.println("Date: " + date); 
+            System.out.println("Time: " + time); 
+            System.out.println("Added to waiting list"); 
+            System.out.println("-----------------------"); 
+                col.add(b);  //เพิ่มข้อมูลการจอง 
+                idSet.add(Id);  //เพิ่มไอดีการจอง 
+                nameSet.add(name);  // บันทึกชื่อที่จองแล้ว 
+                System.out.println("Booking succesfull."); //การจองสำเร็จ 
+            } else if (ch == 2) {  //ยกเลิกการจอง 
+                System.out.print("ID: #"); 
+                String id = "#" + sc.nextLine();    
+                Booking removed = col.removeBooking(id);   
+                if (removed != null) {   
+                    idSet.remove(id);   
+                    nameSet.remove(removed.name); 
+                    System.out.println("Canceled: " + removed); 
+                } else {  //ไม่พบรหัส 
+                    System.out.println("ID not found");  
+                } 
+            } else if (ch == 3) { 
+                col.showAll(); //แสดงรายการจอง 
+            } else if (ch == 4) { //เช็คโต๊ะ 
+                System.out.print("Enter table number: "); 
+                int table = sc.nextInt(); 
+                sc.nextLine(); 
+                col.checkBooking(table, shadowNameSet);  //เเสดงการจอง 
+            }else if (ch == 5) { //แสดงคิวรอ 
+                col.showWaitingAll(); 
+            } else if (ch == 0) {  //ออกระบบ 
+                System.out.println("Exit"); 
+                break; 
+            } else { 
+                System.out.println("Make a new booking");  //ใส่เมนูให้ถูกต้อง 
+            } 
+        } 
+        sc.close();  //ปิดการใช้งาน scanner 
+    } 
+} 
