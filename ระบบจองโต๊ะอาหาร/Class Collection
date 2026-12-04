@@ -1,0 +1,194 @@
+import java.util.Arrays; 
+public class Collection { 
+    ArrayList[] tables = new ArrayList[100]; // โต๊ะ 0 - 99 
+    public Collection() { 
+        for (int i = 0; i < tables.length; i++) {   
+            tables[i] = new ArrayList();  
+        } 
+    } 
+    // 0 = ไม่มีจองซ้ำ, 1 = ลูกค้าคนเดิมจองโต๊ะซ้ำ, 2 = โต๊ะถูกจองโดยคนอื่นแล้ว 
+    int checkDuplicate(Booking b) {  
+        ArrayList list = tables[b.tableNo];   
+        for (int i = 0; i < list.count; i++) {   
+            Booking existing = list.confirmed[i];  
+            //เช็ก วัน-เวลา ตรงกันหรือไม่ 
+            if (existing.date.equals(b.date) && existing.time.equals(b.time)) {   
+                if (existing.name.equals(b.name)) return 1;   
+                else return 2;   
+            } 
+        } 
+        return 0;  
+    } 
+    void add(Booking b) { 
+        tables[b.tableNo].add(b); 
+    } 
+    boolean cancel(String id) {  
+        for (int i = 0; i < tables.length; i++) {  
+            if (tables[i].removeById(id)) {  
+                return true; //ยกเลิกสำเร็จ 
+            } 
+        } 
+        return false; //ยกเลิกไม่สำเร็จ 
+    } 
+    void showAll() { 
+        boolean empty = true;   
+        for (int i = 0; i < tables.length; i++) {   
+            if (tables[i].count > 0) {   
+                //System.out.println("Table " + i + ":");   
+                tables[i].showConfirmed();   
+                empty = false;  //มีข้อมูลจองจริง 
+            } 
+        } 
+        if (empty) System.out.println("ยังไม่มีรายการจอง"); 
+    } 
+    Booking removeDuplicateBooking(Booking b) {  
+        ArrayList list = tables[b.tableNo];   
+        for (int i = 0; i < list.count; i++) { 
+            Booking existing = list.confirmed[i];   
+            //ตรวจสอบexisting กับ b มีข้อมูลวันที่ เวลา และชื่อ เหมือนกันหรือไม่ t=เจอซ้ำที่ต้องการลบ 
+            if (existing.date.equals(b.date) && existing.time.equals(b.time) && existing.name.equals(b.name)) { 
+                Booking removed = existing;   
+                for (int j = i; j < list.count - 1; j++) { 
+                    list.confirmed[j] = list.confirmed[j + 1]; 
+                } 
+                list.count--;   
+                return removed; //คืนค่าที่ถูกลบ 
+            } 
+        } 
+        return null;  //ไม่เจอการจองซ้ำ 
+    } 
+     Booking removeBooking(String id) { 
+        for (int i = 0; i < tables.length; i++) { 
+            ArrayList list = tables[i];   
+            for (int j = 0; j < list.count; j++) {   
+                if (list.confirmed[j].id.equals(id)) {   
+                    Booking removed = list.confirmed[j];    
+                    list.removeById(id);   
+                    return removed;  //คืนค่าที่ถูกลบ 
+                } 
+            } 
+        } 
+        return null; //ไม่เจอ 
+    } 
+     //แสดงจองตามโต๊ะ เช็คคนจองซ้ำ 
+    public void showBookingsByTable(int tableNo) {  
+        if (tableNo < 0 || tableNo >= tables.length) {   
+            System.out.println("Invalid table number.");  
+            return;  
+        } 
+        ArrayList list = tables[tableNo]; 
+        if (list.count == 0) {  //ถ้าโต๊ะนี้ยังไม่มีการจองเลย 
+            System.out.println("Table: " + tableNo + " ยังไม่มีการจอง"); 
+            return; 
+        } 
+        System.out.println("Booking list for table " + tableNo + ":");   
+        String[] names = new String[list.count];   
+        int nameCount = 0;   
+        for (int i = 0; i < list.count; i++) { 
+            Booking b = list.confirmed[i]; 
+            boolean duplicateName = false;  //เก็บสถานะว่าเจอชื่อซ้ำหรือไม่ (เริ่มต้นเป็น false) 
+            for (int j = 0; j < nameCount; j++) { 
+                if (names[j].equals(b.name)) {  
+                    duplicateName = true;  //ชื่อซ้ำ 
+                    break; 
+                } 
+            } 
+            if (!duplicateName) {  //ถ้าไม่พบชื่อซ้ำ  
+                names[nameCount++] = b.name;   
+            } 
+            System.out.println(b.toString() + (duplicateName ? "Duplicate booking" : ""));   
+        } 
+    } 
+    void showWaitingAll() { 
+        boolean empty = true;   
+        for (int i = 0; i < tables.length; i++) {  
+            ArrayList list = tables[i];   
+            if (list.waitingCount > 0) {   
+                System.out.println("Waiting queue for table " + i + ":");   
+                list.showWaiting();    
+                empty = false;   
+            } 
+        } 
+        if (empty) System.out.println("ไม่มีคิวรอ");  //เป็น true ยังไม่มีคิวรอ 
+    }     
+    boolean addBooking(Booking b) { 
+        ArrayList list = tables[b.tableNo]; 
+        for (int i = 0; i < list.count; i++) {  // ตรวจสอบชื่อซ้ำใน confirmed 
+            if (list.confirmed[i].name.equalsIgnoreCase(b.name)) { 
+                System.out.println("Duplicate booking"); 
+                return false;  // ไม่เพิ่มการจอง 
+            } 
+        } 
+        for (int i = 0; i < list.waitingCount; i++) {          // ตรวจสอบชื่อซ้ำใน waiting 
+            if (list.waiting[i].name.equalsIgnoreCase(b.name)) { 
+                System.out.println("Duplicate booking in waiting list" + b.name ); 
+                return false;  // ไม่เพิ่มการจอง 
+            } 
+        } 
+        for (int i = 0; i < list.count; i++) {          // เช็ควันและเวลา ซ้ำกับคนอื่นใน confirmed 
+            if (list.confirmed[i].date.equals(b.date) && list.confirmed[i].time.equals(b.time)) { 
+                list.addToWaiting(b); 
+                System.out.println("Add in queue for table " + b.tableNo); 
+                return false; 
+            } 
+        } 
+        // เพิ่มจองใน confirmed 
+        list.confirmed[list.count++] = b; 
+        return true; 
+    } 
+    void checkBooking(int tableNo, Set shadowNameSet) {  //การจองซ้ำหรือการจองซ้อน 
+        System.out.println("Checking table No.: " + tableNo); 
+        if (tableNo < 0 || tableNo >= tables.length) {  //ถูกต้องหรือไม่ 
+            System.out.println("Invalid table number.");  //ถ้าไม่ถูก 
+            return; 
+        } 
+ 
+        ArrayList list = tables[tableNo];   
+        int total = list.count + list.waitingCount;  //นับรวมจำนวนทั้งหมด 
+        if (total == 0) { //ไม่มีการจอง 
+            System.out.println("No bookings found for this table."); 
+            return; 
+        } 
+        Booking[] all = new Booking[total];  //รวมการจองทั้งหมดจาก confirmed และ waiting 
+        for (int i = 0; i < list.count; i++) all[i] = list.confirmed[i]; 
+        for (int i = 0; i < list.waitingCount; i++) all[list.count + i] = list.waiting[i]; 
+ 
+        boolean hasDuplicate = false, hasDouble = false;  //เก็บสถานะ "ซ้ำ" หรือ "ซ้อน" หรือไม่ 
+        StringBuilder dup = new StringBuilder(); 
+        StringBuilder dbl = new StringBuilder(); 
+         
+        // ดึงชื่อซ้ำจาก shadowNameSet มาด้วย 
+    for (int i = 0; i < total; i++) { 
+        if (shadowNameSet.contains(all[i].name)) {   
+            if (!dup.toString().contains("- " + all[i].name)) {   
+                dup.append("- ").append(all[i].name).append("\n");   
+                hasDuplicate = true; 
+            } 
+        } 
+    } 
+    for (int i = 0; i < total; i++) { 
+        for (int j = i + 1; j < total; j++) { 
+            Booking b1 = all[i], b2 = all[j];  //เก็บเพื่อเปรียบเทียบ 
+            if (!b1.name.equalsIgnoreCase(b2.name) && 
+                b1.date.equals(b2.date) && b1.time.equals(b2.time)) { //ชื่อไม่เหมือนกัน 
+                if (!dbl.toString().contains("- " + b1.name)) 
+                    dbl.append("- ").append(b1.name).append("\n"); 
+                if (!dbl.toString().contains("- " + b2.name)) 
+                    dbl.append("- ").append(b2.name).append("\n"); 
+                hasDouble = true; //เพิ่มชื่อใหม่ 
+                } 
+            } 
+        } 
+        if (hasDuplicate) { //ตรวจสอบซ้ำ 
+            System.out.println("\nDuplicate booking:"); 
+            System.out.print(dup.toString()); 
+        } 
+        if (hasDouble) {  //ตรวจสอบซ้อน 
+            System.out.println("\nDouble booking:"); 
+            System.out.print(dbl.toString()); 
+        } 
+        if (!hasDuplicate && !hasDouble) { //ไม่พบอะไร 
+            System.out.println("No duplicate or double booking."); 
+        } 
+    } 
+}
