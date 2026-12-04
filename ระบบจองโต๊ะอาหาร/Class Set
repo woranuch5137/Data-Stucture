@@ -1,0 +1,25 @@
+import java.util.Arrays; 
+public class Set { 
+    String[] data = new String[200];  //เก็บข้อมูล 
+    int size = 0;  //จำนวนสมาชิก 
+    public void add(String s) { 
+        if (!contains(s)) data[size++] = s;  
+    } 
+    public void remove(String s) { 
+        for (int i = 0; i < size; i++) {  
+            if (data[i].equals(s)) {   
+                for (int j = i; j < size - 1; j++) { 
+                    data[j] = data[j + 1]; 
+                } 
+                size--; 
+                return; 
+            } 
+        } 
+    } 
+    public boolean contains(String s) { 
+        for (int i = 0; i < size; i++) { 
+            if (data[i].equals(s)) return true;  
+        } 
+        return false;  //ไม่เจอ 
+    } 
+} 
